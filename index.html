@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Contagem de Bares</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+#cb-root{
+  --bg:#f5f6fa;--sf:#fff;--bd:#e2e5ec;--bdl:#f0f2f7;
+  --nv:#1a3a5c;--nvl:#e8eef5;--tx:#1a1d23;--tx2:#5a6478;--tx3:#9aa3b4;
+  --ok:#16a34a;--okl:#e1f5ee;--nk:#dc2626;--nkl:#fde8e8;--wn:#b45309;--wnl:#faeeda;
+  --r:10px;--rs:6px;--fn:'Inter',-apple-system,sans-serif;
+}
+#cb-root *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+h1, h2, h3, p, ul, ol, li, button, input, select, textarea, fieldset, label{
+  margin:0; padding:0;
+}
+html, body{ background:var(--bg); }
+#cb-root{
+  font-family:var(--fn); background:var(--bg); color:var(--tx);
+  -webkit-font-smoothing:antialiased; min-height:100%; width:100%;
+}
+#cb-root button{ font-family:var(--fn); cursor:pointer; touch-action:manipulation; }
+#cb-root input, #cb-root select{ font-family:var(--fn); }
+
+#cb-root .cb-shell{ width:100%; min-height:100%; }
+
+/* Header */
+#cb-root .cb-hdr{ background:var(--nv); color:#fff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
+.cb-hdr-t{ font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.cb-hdr-s{ font-size:11px; opacity:.65; margin-top:2px; }
+.cb-hdr-r{ display:flex; align-items:center; gap:8px; }
+.cb-badge{ font-size:11px; padding:4px 11px; border-radius:20px; font-weight:600; display:flex; align-items:center; gap:5px; }
+.cb-badge.on{ background:#22c55e22; color:#86efac; border:1px solid #86efac55; }
+.cb-badge.off{ background:#f9731622; color:#fdba74; border:1px solid #fdba7455; }
+
+/* Tabs (mobile: horizontal, desktop: sidebar) */
+#cb-root .cb-tabs{ display:flex; background:var(--sf); border-bottom:1px solid var(--bd); position:sticky; top:57px; z-index:9; }
+.cb-tab{ flex:1; padding:10px 2px; font-size:11px; font-weight:500; text-align:center; color:var(--tx2); border:none; border-bottom:2px solid transparent; background:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.cb-tab i{ font-size:16px; }
+.cb-tab.on{ color:var(--nv); border-bottom-color:var(--nv); font-weight:600; }
+
+.cb-screen{ display:none; padding-top:6px; }
+.cb-screen.on{ display:block; }
+
+/* Highlight box */
+.cb-hl{ margin:14px 16px 16px 16px; border:1.5px solid var(--nv); background:var(--nvl); border-radius:var(--r); padding:16px; }
+.cb-hl-t{ font-size:11px; font-weight:700; color:var(--nv); text-transform:uppercase; letter-spacing:.06em; display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+.cb-row{ display:flex; gap:10px; }
+.cb-row > div{ flex:1; min-width:0; }
+.cb-lbl{ font-size:11px; font-weight:600; color:var(--tx3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; display:block; }
+.cb-inp{ height:42px; padding:0 10px; font-size:15px; border:1px solid var(--bd); border-radius:var(--rs); background:var(--sf); color:var(--tx); font-family:var(--fn); width:100%; }
+.cb-inp:focus{ outline:none; border-color:var(--nv); }
+
+.cb-pill-row{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; flex-wrap:wrap; gap:8px; }
+.cb-pill{ display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:3px 10px; border-radius:20px; font-weight:600; }
+.cb-pill.bar{ background:#fff; color:var(--nv); border:1px solid var(--nv); }
+.cb-pill.consumo{ background:var(--wnl); color:var(--wn); }
+.cb-typesel{ display:flex; background:#fff; border:1px solid var(--nv); border-radius:20px; padding:2px; gap:2px; }
+.cb-typebtn{ border:none; background:none; padding:6px 13px; border-radius:20px; font-size:12px; font-weight:600; color:var(--nv); display:flex; align-items:center; gap:5px; }
+.cb-typebtn.on{ background:var(--nv); color:#fff; }
+.cb-searchbtn{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:#fff; background:var(--nv); border:none; border-radius:var(--rs); padding:8px 12px; font-weight:600; }
+
+/* Counters */
+.cb-ctr{ display:flex; background:var(--sf); border-bottom:1px solid var(--bd); margin:0 16px 4px 16px; border:1px solid var(--bd); border-radius:var(--r); overflow:hidden; }
+.cb-cn{ flex:1; padding:12px 8px; text-align:center; border-right:1px solid var(--bd); }
+.cb-cn:last-child{ border-right:none; }
+.cb-cnn{ font-size:21px; font-weight:700; line-height:1; }
+.cb-cnn.ok{ color:var(--ok); }
+.cb-cnn.pend{ color:var(--tx3); }
+.cb-cnl{ font-size:10.5px; color:var(--tx3); margin-top:3px; text-transform:uppercase; letter-spacing:.04em; }
+
+/* Empty state */
+.cb-empty{ padding:50px 24px; text-align:center; color:var(--tx3); }
+.cb-empty i{ font-size:38px; display:block; margin-bottom:12px; opacity:.45; }
+.cb-empty-t{ font-size:15px; font-weight:600; color:var(--tx); margin-bottom:4px; }
+
+/* Section + items */
+.cb-sec{ padding:9px 16px; background:var(--bg); border-bottom:1px solid var(--bd); font-size:11px; font-weight:600; color:var(--tx2); text-transform:uppercase; letter-spacing:.06em; display:flex; justify-content:space-between; }
+.cb-item{ background:var(--sf); border-bottom:1px solid var(--bdl); padding:12px 16px; display:flex; flex-direction:column; gap:9px; }
+.cb-item.filled{ background:#fbfdff; box-shadow:inset 3px 0 0 var(--nv); }
+.cb-item.loaded .cb-tag{ background:var(--okl); color:var(--ok); }
+.cb-item-head{ display:flex; align-items:flex-start; gap:9px; }
+.cb-tag{ font-size:11px; font-weight:700; color:var(--nv); background:var(--nvl); border-radius:6px; padding:3px 7px; white-space:nowrap; margin-top:1px; }
+.cb-desc{ font-size:14px; font-weight:500; line-height:1.3; flex:1; color:var(--tx); }
+.cb-desc small{ display:block; font-size:11px; color:var(--tx3); font-weight:400; margin-top:2px; }
+
+.cb-inputs{ display:grid; gap:8px; }
+.cb-inputs.type-bar{ grid-template-columns:repeat(3,1fr); }
+.cb-inputs.type-consumo{ grid-template-columns:1fr; max-width:33%; }
+.cb-inputs.type-consumo2{ grid-template-columns:repeat(2,1fr); max-width:66%; }
+.cb-inputs.type-full{ grid-template-columns:repeat(5,1fr); }
+.cb-iw label{ font-size:10px; color:var(--tx3); text-align:center; display:block; margin-bottom:4px; letter-spacing:.03em; }
+.cb-iw input{ width:100%; text-align:center; height:38px; background:var(--bg); border:1px solid var(--bd); border-radius:var(--rs); color:var(--tx); font-weight:600; font-size:15px; }
+.cb-iw input:focus{ outline:none; border-color:var(--nv); background:#fff; }
+.cb-iw.perda input{ color:var(--nk); }
+
+.cb-obs-lbl{ font-size:10px; color:var(--tx3); letter-spacing:.03em; margin-bottom:4px; display:block; }
+.cb-obs-box input{ width:100%; height:36px; background:var(--bg); border:1px solid var(--bd); border-radius:var(--rs); color:var(--tx); padding:0 10px; font-size:13px; }
+.cb-obs-box input:focus{ outline:none; border-color:var(--nv); }
+
+.cb-photo-section{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px; }
+.cb-photo-thumbs{ display:flex; gap:6px; flex-wrap:wrap; }
+.cb-photo-thumb{ position:relative; width:48px; height:48px; border-radius:8px; overflow:hidden; border:1px solid var(--bd); flex:none; }
+.cb-photo-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+.cb-photo-del{ position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%; background:var(--nk); color:#fff; border:2px solid #fff; font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center; padding:0; }
+.cb-photo-add{ width:48px; height:48px; border-radius:8px; border:1.5px dashed var(--bd); display:flex; align-items:center; justify-content:center; color:var(--tx3); font-size:18px; cursor:pointer; flex:none; }
+.cb-photo-add:hover{ border-color:var(--nv); color:var(--nv); }
+.cb-extra-toggle{ font-size:12px; color:var(--tx3); background:none; border:none; display:flex; align-items:center; gap:5px; padding:0; align-self:flex-start; }
+.cb-extra-toggle:hover{ color:var(--nv); }
+.cb-extra{ display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+
+/* Footer */
+.cb-footer{ padding:12px 16px; background:var(--sf); border-top:1px solid var(--bd); display:flex; gap:8px; position:sticky; bottom:0; z-index:8; }
+.cb-btp{ flex:1; height:46px; border-radius:var(--rs); border:none; font-size:14px; font-weight:600; background:var(--nv); color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; }
+.cb-btp:disabled{ background:var(--bd); color:var(--tx3); }
+.cb-btp:active:not(:disabled){ opacity:.85; }
+.cb-btp.secondary{ background:var(--sf); color:var(--nv); border:1px solid var(--nv); flex:0 0 auto; padding:0 18px; }
+
+/* Config / report screens */
+.cb-panel{ padding:18px 16px; max-width:480px; }
+.cb-panel h2{ font-size:16px; font-weight:700; margin-bottom:6px; }
+.cb-panel p{ font-size:13px; color:var(--tx2); line-height:1.55; margin-bottom:16px; }
+.cb-panel input{ width:100%; height:42px; background:var(--sf); border:1px solid var(--bd); color:var(--tx); border-radius:var(--rs); padding:0 10px; font-size:13.5px; margin-bottom:12px; font-family:var(--fn); }
+.cb-panel input:focus{ outline:none; border-color:var(--nv); }
+.cb-panel-btn{ height:44px; border-radius:var(--rs); border:none; background:var(--nv); color:#fff; font-weight:600; font-size:14px; padding:0 20px; }
+.cb-panel-status{ font-size:12.5px; margin-top:12px; color:var(--tx2); }
+.cb-panel-status.ok{ color:var(--ok); font-weight:600; }
+.cb-panel-status.err{ color:var(--nk); font-weight:600; }
+.cb-icon-action{ width:46px; height:46px; border-radius:10px; border:1px solid var(--bd); background:var(--sf); color:var(--nv); font-size:18px; display:inline-flex; align-items:center; justify-content:center; }
+.cb-icon-action:hover{ border-color:var(--nv); background:var(--nvl); }
+
+/* Toast */
+.cb-toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:20px; z-index:50; background:var(--tx); color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .25s, bottom .25s; max-width:90%; }
+.cb-toast.show{ opacity:1; bottom:30px; }
+.cb-toast.ok{ background:var(--ok); }
+.cb-toast.err{ background:var(--nk); }
+
+/* Desktop layout: sidebar + content grid */
+@media (min-width:900px){
+  #cb-root .cb-shell{
+    max-width:960px; margin:28px auto; background:var(--sf); border-radius:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06),0 8px 28px rgba(20,30,50,.08); overflow:hidden;
+    display:grid; grid-template-columns:220px 1fr; grid-template-rows:auto 1fr;
+  }
+  #cb-root .cb-hdr{ grid-column:1 / 3; border-radius:14px 14px 0 0; padding:16px 22px; }
+  #cb-root .cb-tabs{
+    grid-column:1; grid-row:2; flex-direction:column; border-right:1px solid var(--bd);
+    border-bottom:none; position:relative; top:0; padding:18px 12px; gap:8px; background:var(--bg);
+    align-items:stretch;
+  }
+  .cb-tab{ flex:none; flex-direction:row; justify-content:flex-start; gap:10px; padding:12px 14px; border-radius:8px; border-bottom:none; font-size:13px; }
+  .cb-tab i{ font-size:16px; }
+  .cb-tab.on{ background:#fff; color:var(--nv); box-shadow:0 1px 2px rgba(20,30,50,.08); }
+  .cb-tab:hover:not(.on){ background:var(--bdl); }
+  #cb-root .cb-screen-wrap{ grid-column:2; grid-row:2; overflow-y:auto; max-height:calc(100vh - 160px); }
+  .cb-hl{ margin:18px 24px 18px 24px; padding:18px; }
+  .cb-ctr{ margin:0 24px 6px 24px; }
+  .cb-sec{ padding:9px 24px; }
+  .cb-item{ padding:14px 24px; }
+  .cb-footer{ padding:14px 24px; }
+  .cb-panel{ padding:22px 24px; }
+}
+@media (max-width:360px){
+  .cb-inputs.type-bar{ gap:5px; }
+  .cb-iw input{ font-size:13px; }
+}
+</style>
+</head>
+<body style="margin:0;">
+
+<div id="cb-root">
+<div class="cb-shell">
+
+  <div class="cb-hdr">
+    <div>
+      <div class="cb-hdr-t"><i class="ti ti-bottle"></i> Contagem de Bares</div>
+      <div class="cb-hdr-s" id="cbHdrSub">Nenhuma planilha conectada</div>
+    </div>
+    <div class="cb-hdr-r">
+      <span class="cb-badge off" id="cbConnBadge"><i class="ti ti-plug-connected-x"></i> Desconectado</span>
+    </div>
+  </div>
+
+  <div class="cb-tabs">
+    <button class="cb-tab on" data-tab="contagem"><i class="ti ti-bottle"></i> Contagem</button>
+    <button class="cb-tab" data-tab="urna"><i class="ti ti-glass"></i> Urna</button>
+    <button class="cb-tab" data-tab="rec"><i class="ti ti-search"></i> Recuperar</button>
+    <button class="cb-tab" data-tab="report"><i class="ti ti-file-type-pdf"></i> Relatório</button>
+    <button class="cb-tab" data-tab="config"><i class="ti ti-settings"></i> Config</button>
+  </div>
+
+  <div class="cb-screen-wrap">
+    <div class="cb-screen on" id="s-contagem"></div>
+    <div class="cb-screen" id="s-urna"></div>
+    <div class="cb-screen" id="s-rec"></div>
+
+    <div class="cb-screen" id="s-report">
+      <div class="cb-panel">
+        <h2>Relatório do dia</h2>
+        <p>Escolha a data e toque em visualizar ou compartilhar — o PDF com os totais (por produto e por local) é gerado na hora.</p>
+        <label class="cb-lbl">Data</label>
+        <input type="date" id="cbReportDate" />
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="cb-icon-action" id="cbReportView" title="Visualizar"><i class="ti ti-eye"></i></button>
+          <button class="cb-icon-action" id="cbReportShare" title="Compartilhar"><i class="ti ti-share-2"></i></button>
+        </div>
+        <div class="cb-panel-status" id="cbReportStatus"></div>
+      </div>
+    </div>
+
+    <div class="cb-screen" id="s-config">
+      <div class="cb-panel">
+        <h2>Conectar ao Google Sheets</h2>
+        <p>Cole a URL do Web App do Google Apps Script vinculado à sua planilha. Fica salva neste dispositivo.</p>
+        <label class="cb-lbl">URL do Web App</label>
+        <input id="cbUrlInput" placeholder="https://script.google.com/macros/s/..." />
+        <button class="cb-panel-btn" id="cbModalSave"><i class="ti ti-device-floppy"></i> Salvar</button>
+        <div class="cb-panel-status" id="cbModalStatus"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="cb-toast" id="cbToast"></div>
+
+<script>
+(function(){
+  const PRODUCTS = [{"id":28,"descricao":"AGUA FUNCIONÁRIO - CONSUMO","fdcom":1,"local":"EQUIPE"},{"id":118,"descricao":"LANCHE - CONSUMO","fdcom":1,"local":"EQUIPE"},{"id":33,"descricao":"REFRIGERANTE - CONSUMO","fdcom":1,"local":"EQUIPE"},{"id":29,"descricao":"AGUA MINERAL - FORMA","fdcom":1,"local":"FORMA"},{"id":156,"descricao":"AGUA MINERAL - FORMA MONITORIA","fdcom":1,"local":"FORMA"},{"id":142,"descricao":"AGUA MINERAL - PROFESSORES","fdcom":1,"local":"FORMA"},{"id":135,"descricao":"COMBO ABSOLUT - FORMA","fdcom":1,"local":"FORMA"},{"id":138,"descricao":"COMBO GIN - FORMA","fdcom":1,"local":"FORMA"},{"id":149,"descricao":"GUARANA LATA - PROFESSORES","fdcom":1,"local":"FORMA"},{"id":151,"descricao":"PEPSI BLACK LATA - PROFESSORES","fdcom":1,"local":"FORMA"},{"id":150,"descricao":"PEPSI LATA - PROFESSORES","fdcom":1,"local":"FORMA"},{"id":136,"descricao":"RED BULL MELANCIA - FORMA","fdcom":1,"local":"FORMA"},{"id":137,"descricao":"RED BULL SUGAR - FORMA","fdcom":1,"local":"FORMA"},{"id":145,"descricao":"RED BULL TROPICAL - FORMA","fdcom":1,"local":"FORMA"},{"id":24,"descricao":"REFRIGERANTE - FORMA","fdcom":1,"local":"FORMA"},{"id":143,"descricao":"REFRIGERANTE - PROFESSORES","fdcom":1,"local":"FORMA"},{"id":141,"descricao":"SKOL BEATS SENSES - FORMA","fdcom":1,"local":"FORMA"},{"id":7,"descricao":"VODKA - DOSE FORMA","fdcom":1,"local":"FORMA"},{"id":94,"descricao":"AGUA MINERAL 510ML","fdcom":1,"local":"MEEP"},{"id":54,"descricao":"AGUA TONICA 350ML","fdcom":1,"local":"MEEP"},{"id":107,"descricao":"GUARANA ANTARTICA LATA","fdcom":1,"local":"MEEP"},{"id":108,"descricao":"GUARANA ZERO LATA","fdcom":1,"local":"MEEP"},{"id":106,"descricao":"PEPSI BLACK LATA 350ML","fdcom":1,"local":"MEEP"},{"id":105,"descricao":"PEPSI COLA LATA 350 ML","fdcom":1,"local":"MEEP"},{"id":110,"descricao":"SODA LATA 350ML","fdcom":1,"local":"MEEP"},{"id":109,"descricao":"SUKITA LATA","fdcom":1,"local":"MEEP"},{"id":103,"descricao":"CERV BRAHMA 0,0% LATA","fdcom":12,"local":"BAR"},{"id":2,"descricao":"CERVEJA BRAHMA LATA","fdcom":12,"local":"BAR"},{"id":36,"descricao":"CERVEJA BUDWEISER LATA","fdcom":12,"local":"BAR"},{"id":49,"descricao":"RED BULL MELANCIA LATA 250 ML","fdcom":12,"local":"BAR"},{"id":119,"descricao":"RED BULL NECTARINA SUGAR FREE","fdcom":24,"local":"BAR"},{"id":134,"descricao":"RED BULL NECTARINA TRAD","fdcom":24,"local":"BAR"},{"id":98,"descricao":"RED BULL POMELO EDITION SUGAR FREE","fdcom":24,"local":"BAR"},{"id":5,"descricao":"RED BULL TRADICIONAL LATA 250 ML","fdcom":24,"local":"BAR"},{"id":66,"descricao":"RED BULL TROPICAL LATA 250ML","fdcom":24,"local":"BAR"},{"id":51,"descricao":"RED BULL ZERO 250ML","fdcom":24,"local":"BAR"},{"id":3,"descricao":"SKOL BEATS SENSES LATA 269","fdcom":8,"local":"BAR"},{"id":84,"descricao":"SKOL BEATS TROPICAL LATA 269","fdcom":8,"local":"BAR"},{"id":94,"descricao":"AGUA MINERAL 510ML","fdcom":12,"local":"BAR"},{"id":54,"descricao":"AGUA TONICA 350ML","fdcom":12,"local":"BAR"},{"id":107,"descricao":"GUARANA ANTARTICA LATA","fdcom":12,"local":"BAR"},{"id":108,"descricao":"GUARANA ZERO LATA","fdcom":12,"local":"BAR"},{"id":106,"descricao":"PEPSI BLACK LATA 350ML","fdcom":12,"local":"BAR"},{"id":105,"descricao":"PEPSI COLA LATA 350 ML","fdcom":12,"local":"BAR"},{"id":110,"descricao":"SODA LATA 350ML","fdcom":12,"local":"BAR"},{"id":109,"descricao":"SUKITA LATA","fdcom":12,"local":"BAR"},{"id":1001,"descricao":"GIN BEEFEATER","fdcom":12,"local":"DRINK"},{"id":1002,"descricao":"VODKA ORLOFF LT","fdcom":12,"local":"DRINK"},{"id":1003,"descricao":"VODKA ORLOFF 1.750","fdcom":6,"local":"DRINK"},{"id":1004,"descricao":"VODKA ABSOLUT","fdcom":12,"local":"DRINK"},{"id":1005,"descricao":"WISKEY BALLANTINESS","fdcom":12,"local":"DRINK"},{"id":1006,"descricao":"AGUA TONICA 1LITRO","fdcom":6,"local":"DRINK"},{"id":1007,"descricao":"AGUA TONICA 350ML","fdcom":12,"local":"DRINK"},{"id":1008,"descricao":"ACUÇAR","fdcom":1,"local":"DRINK"},{"id":1009,"descricao":"LIMÃO","fdcom":1,"local":"DRINK"},{"id":1010,"descricao":"MARACUJÁ","fdcom":1,"local":"DRINK"},{"id":1011,"descricao":"MORANGO","fdcom":1,"local":"DRINK"}];
+
+  const CONSUMO_LOCAIS = ['EQUIPE'];
+  function getFormType(local){ return CONSUMO_LOCAIS.includes(local) ? 'consumo' : 'bar'; }
+  const locais = [...new Set(PRODUCTS.map(p => p.local))].sort();
+
+  let STORAGE_URL_KEY = 'gsheets_webapp_url';
+  const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyRjvdUvOaw4DYhXRQb-1KkclkGItcgRDa0Hv9i0MjhnxkKUuxPIQxY2SXkgP2Z92toSA/exec';
+  let webAppUrl = null;
+
+  const toastEl = document.getElementById('cbToast');
+  function showToast(msg, type){
+    toastEl.textContent = msg;
+    toastEl.className = 'cb-toast show ' + (type || '');
+    setTimeout(() => { toastEl.className = 'cb-toast ' + (type || ''); }, 3200);
+  }
+
+  function updateConnBadge(){
+    const badge = document.getElementById('cbConnBadge');
+    const sub = document.getElementById('cbHdrSub');
+    if(webAppUrl){
+      badge.className = 'cb-badge on';
+      badge.innerHTML = '<i class="ti ti-plug-connected"></i> Conectado';
+      sub.textContent = 'Planilha conectada · ' + PRODUCTS.length + ' produtos cadastrados';
+    } else {
+      badge.className = 'cb-badge off';
+      badge.innerHTML = '<i class="ti ti-plug-connected-x"></i> Desconectado';
+      sub.textContent = 'Nenhuma planilha conectada — configure em "Config"';
+    }
+  }
+
+  async function loadUrl(){
+    try{
+      const val = localStorage.getItem(STORAGE_URL_KEY);
+      webAppUrl = val || DEFAULT_WEBAPP_URL;
+    } catch(e){ webAppUrl = DEFAULT_WEBAPP_URL; }
+    updateConnBadge();
+  }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.cb-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cb-tab').forEach(b => b.classList.remove('on'));
+      document.querySelectorAll('.cb-screen').forEach(s => s.classList.remove('on'));
+      btn.classList.add('on');
+      document.getElementById('s-' + btn.dataset.tab).classList.add('on');
+    });
+  });
+
+  // ---------- Reusable counting screen (used for "Contagem", "Urna" and "Recuperar") ----------
+  // mode: 'bar' (Fardo/Ud/Perda), 'consumo' (só Urna), 'full' (todos os campos, para correção)
+  function mountCountingUI(prefix, containerEl, mode, withSearch){
+    const modeLabel = mode === 'consumo' ? 'Urna' : (mode === 'full' ? 'Recuperar contagem' : 'Contagem');
+    containerEl.innerHTML = `
+      <div class="cb-hl">
+        <div class="cb-hl-t"><i class="ti ti-map-pin"></i> Selecione data e local — ${modeLabel}</div>
+        <div class="cb-row">
+          <div>
+            <label class="cb-lbl">Data</label>
+            <input type="date" id="${prefix}-data" class="cb-inp"/>
+          </div>
+          <div>
+            <label class="cb-lbl">Local</label>
+            <select id="${prefix}-local" class="cb-inp">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+        </div>
+        ${withSearch ? `<div class="cb-pill-row"><button class="cb-searchbtn" id="${prefix}-searchbtn"><i class="ti ti-search"></i> Buscar contagem salva</button></div>` : ''}
+      </div>
+      <div class="cb-ctr" id="${prefix}-ctr" style="display:none">
+        <div class="cb-cn"><div class="cb-cnn ok" id="${prefix}-cnt-filled">0</div><div class="cb-cnl">Preenchidos</div></div>
+        <div class="cb-cn"><div class="cb-cnn pend" id="${prefix}-cnt-pend">0</div><div class="cb-cnl">Pendentes</div></div>
+        <div class="cb-cn"><div class="cb-cnn" id="${prefix}-cnt-total">0</div><div class="cb-cnl">Total</div></div>
+      </div>
+      <div id="${prefix}-body"></div>
+      <div class="cb-footer">
+        <button class="cb-btp" id="${prefix}-save" disabled><i class="ti ti-device-floppy"></i> Salvar contagem</button>
+      </div>
+    `;
+
+    const dataInput = containerEl.querySelector(`#${prefix}-data`);
+    const selLocal = containerEl.querySelector(`#${prefix}-local`);
+    const body = containerEl.querySelector(`#${prefix}-body`);
+    const saveBtn = containerEl.querySelector(`#${prefix}-save`);
+    const ctrEl = containerEl.querySelector(`#${prefix}-ctr`);
+
+    const today = new Date();
+    dataInput.value = today.toISOString().slice(0,10);
+    locais.forEach(l => {
+      const o = document.createElement('option');
+      o.value = l; o.textContent = l;
+      selLocal.appendChild(o);
+    });
+
+    function updateCounters(){
+      const items = [...body.querySelectorAll('.cb-item')];
+      const filled = items.filter(c => c.classList.contains('filled')).length;
+      containerEl.querySelector(`#${prefix}-cnt-filled`).textContent = filled;
+      containerEl.querySelector(`#${prefix}-cnt-pend`).textContent = items.length - filled;
+      containerEl.querySelector(`#${prefix}-cnt-total`).textContent = items.length;
+      ctrEl.style.display = items.length ? 'flex' : 'none';
+    }
+
+    function updateFilledState(card){
+      const vals = [...card.querySelectorAll('input[type=number]')].map(i => i.value.trim());
+      const hasVal = vals.some(v => v !== '' && parseFloat(v) !== 0) || (card.photos && card.photos.length > 0);
+      card.classList.toggle('filled', hasVal);
+      updateSaveEnabled();
+      updateCounters();
+    }
+
+    function renderPhotoThumbs(card){
+      const thumbsEl = card.querySelector('.cb-photo-thumbs');
+      thumbsEl.innerHTML = card.photos.map((p, i) => `
+        <div class="cb-photo-thumb">
+          <img src="${p.url || p.base64}"/>
+          <button type="button" class="cb-photo-del" data-i="${i}">&times;</button>
+        </div>
+      `).join('');
+      thumbsEl.querySelectorAll('.cb-photo-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          card.photos.splice(Number(btn.dataset.i), 1);
+          renderPhotoThumbs(card);
+          updateFilledState(card);
+        });
+      });
+    }
+
+    function updateSaveEnabled(){
+      const filled = body.querySelectorAll('.cb-item.filled').length;
+      saveBtn.disabled = filled === 0 || !dataInput.value || !selLocal.value;
+      saveBtn.innerHTML = filled > 0 ? `<i class="ti ti-device-floppy"></i> Salvar contagem (${filled})` : `<i class="ti ti-device-floppy"></i> Salvar contagem`;
+    }
+
+    function fieldsHtmlFor(){
+      if(mode === 'consumo'){
+        return `<div class="cb-inputs type-consumo2">
+                   <div class="cb-iw"><label>Urna</label><input type="number" min="0" inputmode="numeric" class="cb-in-urna"/></div>
+                   <div class="cb-iw"><label>Venda</label><input type="number" min="0" inputmode="numeric" class="cb-in-venda"/></div>
+                 </div>`;
+      }
+      if(mode === 'full'){
+        return `<div class="cb-inputs type-full">
+                   <div class="cb-iw"><label>Urna</label><input type="number" min="0" inputmode="numeric" class="cb-in-urna"/></div>
+                   <div class="cb-iw"><label>Venda</label><input type="number" min="0" inputmode="numeric" class="cb-in-venda"/></div>
+                   <div class="cb-iw"><label>Fardo</label><input type="number" min="0" inputmode="numeric" class="cb-in-fardo"/></div>
+                   <div class="cb-iw"><label>Ud</label><input type="number" min="0" inputmode="numeric" class="cb-in-ud"/></div>
+                   <div class="cb-iw perda"><label>Perda</label><input type="number" min="0" inputmode="numeric" class="cb-in-perda"/></div>
+                 </div>`;
+      }
+      return `<div class="cb-inputs type-bar">
+                 <div class="cb-iw"><label>Fardo</label><input type="number" min="0" inputmode="numeric" class="cb-in-fardo"/></div>
+                 <div class="cb-iw"><label>Ud</label><input type="number" min="0" inputmode="numeric" class="cb-in-ud"/></div>
+                 <div class="cb-iw perda"><label>Perda</label><input type="number" min="0" inputmode="numeric" class="cb-in-perda"/></div>
+               </div>`;
+    }
+
+    function renderItems(){
+      body.innerHTML = '';
+      const local = selLocal.value;
+      if(!local){
+        ctrEl.style.display = 'none';
+        body.innerHTML = `<div class="cb-empty">
+          <i class="ti ti-bottle"></i>
+          <div class="cb-empty-t">Escolha um local</div>
+          <div>Selecione a data e o local acima para carregar os produtos da ficha.</div>
+        </div>`;
+        saveBtn.disabled = true;
+        return;
+      }
+      const list = PRODUCTS.filter(p => p.local === local);
+      const sec = document.createElement('div');
+      sec.className = 'cb-sec';
+      sec.innerHTML = `<span>${local}</span><span>${list.length} itens</span>`;
+      body.appendChild(sec);
+
+      list.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'cb-item';
+        card.dataset.id = p.id;
+        card.dataset.local = p.local;
+        card.photos = [];
+        card.innerHTML = `
+          <div class="cb-item-head">
+            <span class="cb-tag">#${p.id}</span>
+            <div class="cb-desc">${p.descricao}<small>Fardo/Combo: ${p.fdcom} un.</small></div>
+          </div>
+          ${fieldsHtmlFor()}
+          <button type="button" class="cb-extra-toggle"><i class="ti ti-square-rounded-plus"></i> Observação / Foto</button>
+          <div class="cb-extra" style="display:none">
+            <div class="cb-obs-box"><label class="cb-obs-lbl">Observação</label><input type="text" placeholder="Observação (opcional)" class="cb-in-obs"/></div>
+            <div class="cb-photo-section">
+              <div class="cb-photo-thumbs"></div>
+              <label class="cb-photo-add" title="Tirar foto">
+                <i class="ti ti-camera"></i>
+                <input type="file" accept="image/*" capture="environment" class="cb-photo-input-camera" style="display:none">
+              </label>
+              <label class="cb-photo-add" title="Escolher da galeria">
+                <i class="ti ti-photo"></i>
+                <input type="file" accept="image/*" multiple class="cb-photo-input-gallery" style="display:none">
+              </label>
+            </div>
+          </div>
+        `;
+        body.appendChild(card);
+        card.querySelectorAll('input[type=number]').forEach(inp => {
+          inp.addEventListener('input', () => updateFilledState(card));
+        });
+
+        const extraEl = card.querySelector('.cb-extra');
+        const extraToggle = card.querySelector('.cb-extra-toggle');
+        extraToggle.addEventListener('click', () => {
+          const open = extraEl.style.display !== 'none';
+          extraEl.style.display = open ? 'none' : 'block';
+        });
+
+        function handlePhotoFiles(fileList){
+          [...fileList].forEach(file => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              card.photos.push({ base64: reader.result, mime: file.type, name: file.name, pending: true });
+              renderPhotoThumbs(card);
+              updateFilledState(card);
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+        card.querySelector('.cb-photo-input-camera').addEventListener('change', (ev) => { handlePhotoFiles(ev.target.files); ev.target.value = ''; });
+        card.querySelector('.cb-photo-input-gallery').addEventListener('change', (ev) => { handlePhotoFiles(ev.target.files); ev.target.value = ''; });
+      });
+      updateSaveEnabled();
+      updateCounters();
+    }
+
+    function collectRows(){
+      const data = dataInput.value;
+      const cards = [...body.querySelectorAll('.cb-item')];
+      const rows = [];
+      cards.forEach((card) => {
+        const p = PRODUCTS.find(x => String(x.id) === card.dataset.id && x.local === card.dataset.local);
+        if(!p) return;
+        const urna = card.querySelector('.cb-in-urna')?.value.trim() || '';
+        const venda = card.querySelector('.cb-in-venda')?.value.trim() || '';
+        const fardo = card.querySelector('.cb-in-fardo')?.value.trim() || '';
+        const ud = card.querySelector('.cb-in-ud')?.value.trim() || '';
+        const perda = card.querySelector('.cb-in-perda')?.value.trim() || '';
+        const obs = card.querySelector('.cb-in-obs').value.trim();
+        const fotos = (card.photos || []).filter(ph => ph.url).map(ph => ph.url).join(',');
+        const hasVal = [urna, venda, fardo, ud, perda].some(v => v !== '' && parseFloat(v) !== 0);
+        if(hasVal || obs || fotos){
+          rows.push({ id: p.id, descricao: p.descricao, fdcom: p.fdcom, local: p.local, data: data,
+            urna: urna || 0, fardo: fardo || 0, ud: ud || 0, perda: perda || 0, obs: obs || '', venda: venda || 0, fotos: fotos || '' });
+        }
+      });
+      return rows;
+    }
+
+    // Envia ao Drive as fotos ainda não enviadas (marcadas como "pending"), via Apps Script.
+    async function uploadPendingPhotos(){
+      const cards = [...body.querySelectorAll('.cb-item')].filter(c => (c.photos||[]).some(p => p.pending));
+      if(cards.length === 0) return true;
+      showToast('Enviando fotos...', '');
+      for(const card of cards){
+        for(const p of card.photos){
+          if(!p.pending) continue;
+          try{
+            const resp = await fetch(webAppUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'uploadPhoto', filename: p.name, mimeType: p.mime, base64Data: p.base64.split(',')[1] || '' })
+            });
+            const j = await resp.json();
+            if(j.ok){ p.url = j.url; p.pending = false; }
+          } catch(e){ /* mantém pendente; a linha ainda salva os outros dados */ }
+        }
+      }
+      return true;
+    }
+
+    async function loadExisting(silent){
+      if(!webAppUrl){ if(!silent) showToast('Configure a URL do Google Sheets em "Config" primeiro.', 'err'); return; }
+      const data = dataInput.value;
+      const local = selLocal.value;
+      if(!data || !local){ if(!silent) showToast('Escolha data e local antes de buscar.', 'err'); return; }
+      if(!silent) showToast('Buscando contagem salva...', '');
+      try{
+        const url = `${webAppUrl}?data=${encodeURIComponent(data)}&local=${encodeURIComponent(local)}`;
+        const resp = await fetch(url, { method: 'GET' });
+        const j = await resp.json();
+        if(!j.ok){ if(!silent) showToast('Não foi possível buscar. ' + (j.error||''), 'err'); return; }
+        const existing = j.rows || [];
+        if(existing.length === 0){ if(!silent) showToast('Nenhuma contagem salva para essa data ainda.', ''); return; }
+        const cards = [...body.querySelectorAll('.cb-item')];
+        let count = 0;
+        cards.forEach((card) => {
+          const match = existing.find(r => String(r.id) === card.dataset.id && r.local === card.dataset.local);
+          if(match){
+            if(card.querySelector('.cb-in-urna')) card.querySelector('.cb-in-urna').value = match.urna || '';
+            if(card.querySelector('.cb-in-venda')) card.querySelector('.cb-in-venda').value = match.venda || '';
+            if(card.querySelector('.cb-in-fardo')) card.querySelector('.cb-in-fardo').value = match.fardo || '';
+            if(card.querySelector('.cb-in-ud')) card.querySelector('.cb-in-ud').value = match.ud || '';
+            if(card.querySelector('.cb-in-perda')) card.querySelector('.cb-in-perda').value = match.perda || '';
+            if(match.obs) card.querySelector('.cb-in-obs').value = match.obs;
+            if(match.fotos){
+              card.photos = String(match.fotos).split(',').map(u => u.trim()).filter(Boolean).map(url => ({ url, pending: false }));
+              renderPhotoThumbs(card);
+            }
+            if(match.obs || card.photos.length){
+              card.querySelector('.cb-extra').style.display = 'block';
+            }
+            card.classList.add('loaded');
+            updateFilledState(card);
+            count++;
+          }
+        });
+        if(count > 0) showToast(`${count} itens já lançados hoje — carregados para alteração.`, 'ok');
+      } catch(e){ if(!silent) showToast('Falha de conexão ao buscar dados.', 'err'); }
+    }
+
+    selLocal.addEventListener('change', () => { renderItems(); loadExisting(true); });
+    dataInput.addEventListener('change', () => { if(selLocal.value) loadExisting(true); });
+    if(withSearch){
+      containerEl.querySelector(`#${prefix}-searchbtn`).addEventListener('click', () => loadExisting(false));
+    }
+
+    saveBtn.addEventListener('click', async () => {
+      if(!webAppUrl){ showToast('Configure a URL do Google Sheets em "Config" primeiro.', 'err'); return; }
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = 'Enviando...';
+      await uploadPendingPhotos();
+      const rows = collectRows();
+      if(rows.length === 0){ showToast('Preencha ao menos um item antes de salvar.', 'err'); updateSaveEnabled(); return; }
+      try{
+        const resp = await fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ rows })
+        });
+        let ok = resp.ok;
+        try{ const j = await resp.json(); ok = j.ok !== false; } catch(e){}
+        if(ok){
+          showToast(`${rows.length} itens salvos na planilha`, 'ok');
+          const local = selLocal.value;
+          const data = dataInput.value;
+          try{
+            const { blob } = buildPdfFromRows(rows, `Contagem Lançada — ${local}`, data);
+            window.open(URL.createObjectURL(blob), '_blank');
+          } catch(e){ /* se o PDF falhar, a contagem já foi salva normalmente */ }
+          body.querySelectorAll('.cb-item').forEach(card => {
+            card.querySelectorAll('input').forEach(i => i.value = '');
+            card.classList.remove('filled', 'loaded');
+            card.photos = [];
+            renderPhotoThumbs(card);
+            const extraEl = card.querySelector('.cb-extra');
+            if(extraEl) extraEl.style.display = 'none';
+          });
+          updateCounters();
+        } else { showToast('Erro ao salvar. Confira a URL configurada.', 'err'); }
+      } catch(e){ showToast('Falha de conexão ao enviar para a planilha.', 'err'); }
+      updateSaveEnabled();
+    });
+
+    renderItems();
+  }
+
+  mountCountingUI('c', document.getElementById('s-contagem'), 'bar', false);
+  mountCountingUI('u', document.getElementById('s-urna'), 'consumo', false);
+  mountCountingUI('r', document.getElementById('s-rec'), 'full', true);
+
+  // ---------- Config screen ----------
+  const urlInput = document.getElementById('cbUrlInput');
+  const modalStatus = document.getElementById('cbModalStatus');
+  urlInput.value = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_WEBAPP_URL;
+  document.getElementById('cbModalSave').addEventListener('click', async () => {
+    const val = urlInput.value.trim();
+    if(!val.startsWith('http')){ modalStatus.textContent = 'Cole uma URL válida do Apps Script.'; modalStatus.className='cb-panel-status err'; return; }
+    try{
+      localStorage.setItem(STORAGE_URL_KEY, val);
+      webAppUrl = val;
+      modalStatus.textContent = 'Salvo! Já pode lançar a contagem.';
+      modalStatus.className = 'cb-panel-status ok';
+      updateConnBadge();
+    } catch(e){ modalStatus.textContent = 'Erro ao salvar a URL. Tente novamente.'; modalStatus.className='cb-panel-status err'; }
+  });
+
+  // Monta um PDF (totais por produto + total por local) a partir de uma lista de lançamentos já
+  // no formato { local, id, descricao, fdcom, urna, venda, fardo, ud, perda, obs, fotos(string) }.
+  // Retorna { blob, filename }.
+  function buildPdfFromRows(rows, title, date){
+    const totals = {};
+    rows.forEach(r => {
+      const key = r.local + '|' + r.id;
+      if(!totals[key]) totals[key] = { local: r.local, id: r.id, descricao: r.descricao, fdcom: Number(r.fdcom)||1, urna:0, venda:0, fardo:0, ud:0, perda:0, obsList:[], fotosList:[] };
+      totals[key].urna += Number(r.urna)||0;
+      totals[key].venda += Number(r.venda)||0;
+      totals[key].fardo += Number(r.fardo)||0;
+      totals[key].ud += Number(r.ud)||0;
+      totals[key].perda += Number(r.perda)||0;
+      if(r.obs) totals[key].obsList.push(String(r.obs).trim());
+      if(r.fotos) String(r.fotos).split(',').map(u => u.trim()).filter(Boolean).forEach(u => totals[key].fotosList.push(u));
+    });
+    const list = Object.values(totals).sort((a,b) => a.local.localeCompare(b.local) || a.descricao.localeCompare(b.descricao));
+    const withTotal = list.map(r => ({...r,
+      totalUnid: Number(r.urna) > 0 ? r.urna : (r.fardo * r.fdcom + r.ud),
+      obs: [...new Set(r.obsList)].join('; '),
+      fotos: [...new Set(r.fotosList)]
+    }));
+
+    const byLocal = {};
+    withTotal.forEach(r => {
+      if(!byLocal[r.local]) byLocal[r.local] = { local: r.local, urna:0, venda:0, fardo:0, ud:0, perda:0, totalUnid:0 };
+      byLocal[r.local].urna += r.urna;
+      byLocal[r.local].venda += r.venda;
+      byLocal[r.local].fardo += r.fardo;
+      byLocal[r.local].ud += r.ud;
+      byLocal[r.local].perda += r.perda;
+      byLocal[r.local].totalUnid += r.totalUnid;
+    });
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape' });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(title, 14, 18);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.text(`Data da contagem: ${date}`, 14, 26);
+    doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 14, 31);
+
+    const localsOrdered = [...new Set(withTotal.map(r => r.local))].sort();
+    const tableRows = [];
+    const totalRowIndexes = [];
+    const photoLinkCells = [];
+
+    localsOrdered.forEach(local => {
+      withTotal.filter(r => r.local === local).forEach(r => {
+        const rowIndex = tableRows.length;
+        if(r.fotos.length > 0) photoLinkCells.push({ rowIndex, url: r.fotos[0], count: r.fotos.length });
+        tableRows.push([
+          r.local, '#' + r.id, r.descricao, r.urna || '-', r.venda || '-', r.fardo || '-', r.ud || '-', r.perda || '-', r.totalUnid,
+          r.obs || '-',
+          r.fotos.length > 0 ? `Ver foto${r.fotos.length > 1 ? ' (' + r.fotos.length + ')' : ''}` : '-'
+        ]);
+      });
+      const t = byLocal[local];
+      tableRows.push(['', '', `TOTAL ${local}`, t.urna || '-', t.venda || '-', t.fardo || '-', t.ud || '-', t.perda || '-', t.totalUnid, '', '']);
+      totalRowIndexes.push(tableRows.length - 1);
+    });
+
+    doc.autoTable({
+      startY: 38,
+      head: [['Local', 'ID', 'Produto', 'Urna', 'Venda', 'Fardo', 'Ud', 'Perda', 'Total Unid.', 'Observação', 'Foto']],
+      body: tableRows,
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [26, 58, 92], textColor: [255,255,255] },
+      alternateRowStyles: { fillColor: [245, 246, 250] },
+      columnStyles: { 9: { cellWidth: 45 }, 10: { textColor: [26, 58, 145] } },
+      didParseCell: function(data){
+        if(data.section === 'body' && totalRowIndexes.includes(data.row.index)){
+          data.cell.styles.fontStyle = 'bold';
+          data.cell.styles.fillColor = [232, 238, 245];
+          data.cell.styles.textColor = [26, 58, 92];
+        }
+      },
+      didDrawCell: function(data){
+        if(data.section === 'body' && data.column.index === 10){
+          const match = photoLinkCells.find(p => p.rowIndex === data.row.index);
+          if(match){
+            doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: match.url });
+          }
+        }
+      }
+    });
+
+    return { blob: doc.output('blob'), filename: `contagem_${date}.pdf` };
+  }
+
+  // ---------- Report screen ----------
+  document.getElementById('cbReportDate').value = new Date().toISOString().slice(0,10);
+  const reportStatus = document.getElementById('cbReportStatus');
+
+  // Busca os dados da planilha e monta o PDF do dia inteiro (todos os locais).
+  // Retorna { blob, filename } ou null em caso de erro (e já mostra o status de erro).
+  async function generateReportPdf(){
+    if(!webAppUrl){ reportStatus.textContent = 'Configure a URL do Google Sheets em "Config" primeiro.'; reportStatus.className='cb-panel-status err'; return null; }
+    const date = document.getElementById('cbReportDate').value;
+    if(!date){ reportStatus.textContent = 'Escolha uma data.'; reportStatus.className='cb-panel-status err'; return null; }
+    reportStatus.textContent = 'Gerando relatório...';
+    reportStatus.className = 'cb-panel-status';
+    try{
+      const url = `${webAppUrl}?data=${encodeURIComponent(date)}`;
+      const resp = await fetch(url, { method: 'GET' });
+      const j = await resp.json();
+      if(!j.ok){ reportStatus.textContent = 'Erro ao buscar dados: ' + (j.error || ''); reportStatus.className='cb-panel-status err'; return null; }
+      const rows = j.rows || [];
+      if(rows.length === 0){ reportStatus.textContent = 'Nenhum lançamento encontrado para essa data.'; reportStatus.className='cb-panel-status err'; return null; }
+      reportStatus.textContent = '';
+      return buildPdfFromRows(rows, 'Relatório de Contagem — Totais do Dia', date);
+    } catch(e){
+      reportStatus.textContent = 'Falha ao gerar o relatório. Confira a conexão e a URL configurada.';
+      reportStatus.className = 'cb-panel-status err';
+      return null;
+    }
+  }
+
+  document.getElementById('cbReportView').addEventListener('click', async () => {
+    const r = await generateReportPdf();
+    if(!r) return;
+    const url = URL.createObjectURL(r.blob);
+    window.open(url, '_blank');
+  });
+
+  document.getElementById('cbReportShare').addEventListener('click', async () => {
+    const r = await generateReportPdf();
+    if(!r) return;
+    const file = new File([r.blob], r.filename, { type: 'application/pdf' });
+    try{
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        await navigator.share({ files: [file], title: 'Relatório de Contagem', text: 'Relatório de contagem do dia' });
+        return;
+      }
+    } catch(e){
+      if(e.name === 'AbortError') return;
+    }
+    // Sem suporte a compartilhamento nativo de arquivos neste navegador (comum em desktop):
+    // baixa o PDF automaticamente, já que não há como abrir a janela de compartilhamento do SO.
+    const url = URL.createObjectURL(r.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = r.filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('Compartilhamento direto não suportado neste navegador — PDF baixado.', '');
+  });
+
+  loadUrl();
+})();
+</script>
+</body>
+</html>
