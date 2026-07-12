@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Contagem de Bares</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxYTNhNWMiLz4KICA8cGF0aCBkPSJNNDMgMjJoNS41YTUuNSA1LjUgMCAwIDEgNS41IDUuNXY1YTUuNSA1LjUgMCAwIDEtNS41IDUuNUg0MyIKICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9IiNmNWY2ZmEiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxNCIgeT0iMjQiIHdpZHRoPSIyOSIgaGVpZ2h0PSIyNiIgcng9IjIuNSIgZmlsbD0iI2M5OTIyZiIvPgogIDxyZWN0IHg9IjE0IiB5PSIyNCIgd2lkdGg9IjI5IiBoZWlnaHQ9IjciIHJ4PSIyLjUiIGZpbGw9IiNlMGFjNTIiLz4KICA8cGF0aCBkPSJNMTMgMjMKICAgICAgICAgICBjMC0zLjQgMi4yLTUuNiA0LjctNS42IDEuOCAwIDIuNiAxLjMgNC4zIDEuMyAxLjkgMCAyLjQtMi40IDUtMi40CiAgICAgICAgICAgMi40IDAgMyAyLjEgNC44IDIuMSAxLjkgMCAyLjYtMi42IDUuMy0yLjYgMi45IDAgNC45IDIuNiA0LjkgNS45CiAgICAgICAgICAgMCAyLjktMi4xIDUuMy01IDUuM0gxOGMtMi45IDAtNS0yLjEtNS00eiIKICAgICAgICBmaWxsPSIjZjdmM2VhIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjI0IiB3aWR0aD0iMjkiIGhlaWdodD0iMjYiIHJ4PSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdhNWMyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPgo=">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxYTNhNWMiLz4KICA8cGF0aCBkPSJNNDMgMjJoNS41YTUuNSA1LjUgMCAwIDEgNS41IDUuNXY1YTUuNSA1LjUgMCAwIDEtNS41IDUuNUg0MyIKICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9IiNmNWY2ZmEiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIxNCIgeT0iMjQiIHdpZHRoPSIyOSIgaGVpZ2h0PSIyNiIgcng9IjIuNSIgZmlsbD0iI2M5OTIyZiIvPgogIDxyZWN0IHg9IjE0IiB5PSIyNCIgd2lkdGg9IjI5IiBoZWlnaHQ9IjciIHJ4PSIyLjUiIGZpbGw9IiNlMGFjNTIiLz4KICA8cGF0aCBkPSJNMTMgMjMKICAgICAgICAgICBjMC0zLjQgMi4yLTUuNiA0LjctNS42IDEuOCAwIDIuNiAxLjMgNC4zIDEuMyAxLjkgMCAyLjQtMi40IDUtMi40CiAgICAgICAgICAgMi40IDAgMyAyLjEgNC44IDIuMSAxLjkgMCAyLjYtMi42IDUuMy0yLjYgMi45IDAgNC45IDIuNiA0LjkgNS45CiAgICAgICAgICAgMCAyLjktMi4xIDUuMy01IDUuM0gxOGMtMi45IDAtNS0yLjEtNS00eiIKICAgICAgICBmaWxsPSIjZjdmM2VhIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjI0IiB3aWR0aD0iMjkiIGhlaWdodD0iMjYiIHJ4PSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdhNWMyMiIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPgo=">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -416,6 +419,7 @@ html, body{ background:var(--bg); }
         card.dataset.id = p.id;
         card.dataset.local = p.local;
         card.photos = [];
+        card.dirty = false;
         card.innerHTML = `
           <div class="cb-item-head">
             <span class="cb-tag">#${p.id}</span>
@@ -440,11 +444,12 @@ html, body{ background:var(--bg); }
         `;
         body.appendChild(card);
         card.querySelectorAll('input[type=number]').forEach(inp => {
-          inp.addEventListener('input', () => updateFilledState(card));
+          inp.addEventListener('input', () => { card.dirty = true; updateFilledState(card); });
         });
 
         const extraEl = card.querySelector('.cb-extra');
         const extraToggle = card.querySelector('.cb-extra-toggle');
+        card.querySelector('.cb-in-obs').addEventListener('input', () => { card.dirty = true; });
         extraToggle.addEventListener('click', () => {
           const open = extraEl.style.display !== 'none';
           extraEl.style.display = open ? 'none' : 'block';
@@ -529,6 +534,7 @@ html, body{ background:var(--bg); }
         const cards = [...body.querySelectorAll('.cb-item')];
         let count = 0;
         cards.forEach((card) => {
+          if(card.dirty) return; // usuário já começou a editar este item; não sobrescreve
           const match = existing.find(r => String(r.id) === card.dataset.id && r.local === card.dataset.local);
           if(match){
             if(card.querySelector('.cb-in-urna')) card.querySelector('.cb-in-urna').value = match.urna || '';
@@ -654,52 +660,63 @@ html, body{ background:var(--bg); }
     });
 
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape' });
+    const doc = new jsPDF();
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
     doc.text(title, 14, 18);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    doc.text(`Data da contagem: ${date}`, 14, 26);
+    const dateBR = date.includes('-') ? date.split('-').reverse().join('/') : date;
+    doc.text(`Data da contagem: ${dateBR}`, 14, 26);
     doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 14, 31);
 
     const localsOrdered = [...new Set(withTotal.map(r => r.local))].sort();
     const tableRows = [];
     const totalRowIndexes = [];
+    const extraRowIndexes = [];
     const photoLinkCells = [];
 
     localsOrdered.forEach(local => {
       withTotal.filter(r => r.local === local).forEach(r => {
-        const rowIndex = tableRows.length;
-        if(r.fotos.length > 0) photoLinkCells.push({ rowIndex, url: r.fotos[0], count: r.fotos.length });
-        tableRows.push([
-          r.local, '#' + r.id, r.descricao, r.urna || '-', r.venda || '-', r.fardo || '-', r.ud || '-', r.perda || '-', r.totalUnid,
-          r.obs || '-',
-          r.fotos.length > 0 ? `Ver foto${r.fotos.length > 1 ? ' (' + r.fotos.length + ')' : ''}` : '-'
-        ]);
+        tableRows.push([r.local, '#' + r.id, r.descricao, r.urna || '-', r.venda || '-', r.fardo || '-', r.ud || '-', r.perda || '-', r.totalUnid]);
+
+        if(r.obs || r.fotos.length > 0){
+          const parts = [];
+          if(r.obs) parts.push(`Obs: ${r.obs}`);
+          if(r.fotos.length > 0) parts.push(`Foto: Ver foto${r.fotos.length > 1 ? ' (' + r.fotos.length + ')' : ''}`);
+          const rowIndex = tableRows.length;
+          tableRows.push([{ content: parts.join('    |    '), colSpan: 9 }]);
+          extraRowIndexes.push(rowIndex);
+          if(r.fotos.length > 0) photoLinkCells.push({ rowIndex, url: r.fotos[0] });
+        }
       });
       const t = byLocal[local];
-      tableRows.push(['', '', `TOTAL ${local}`, t.urna || '-', t.venda || '-', t.fardo || '-', t.ud || '-', t.perda || '-', t.totalUnid, '', '']);
+      tableRows.push(['', '', `TOTAL ${local}`, t.urna || '-', t.venda || '-', t.fardo || '-', t.ud || '-', t.perda || '-', t.totalUnid]);
       totalRowIndexes.push(tableRows.length - 1);
     });
 
     doc.autoTable({
       startY: 38,
-      head: [['Local', 'ID', 'Produto', 'Urna', 'Venda', 'Fardo', 'Ud', 'Perda', 'Total Unid.', 'Observação', 'Foto']],
+      head: [['Local', 'ID', 'Produto', 'Urna', 'Venda', 'Fardo', 'Ud', 'Perda', 'Total Unid.']],
       body: tableRows,
       styles: { fontSize: 8, cellPadding: 3 },
       headStyles: { fillColor: [26, 58, 92], textColor: [255,255,255] },
       alternateRowStyles: { fillColor: [245, 246, 250] },
-      columnStyles: { 9: { cellWidth: 45 }, 10: { textColor: [26, 58, 145] } },
       didParseCell: function(data){
         if(data.section === 'body' && totalRowIndexes.includes(data.row.index)){
           data.cell.styles.fontStyle = 'bold';
           data.cell.styles.fillColor = [232, 238, 245];
           data.cell.styles.textColor = [26, 58, 92];
         }
+        if(data.section === 'body' && extraRowIndexes.includes(data.row.index)){
+          data.cell.styles.fontStyle = 'italic';
+          data.cell.styles.fontSize = 7.5;
+          data.cell.styles.textColor = [90, 100, 120];
+          data.cell.styles.fillColor = [250, 250, 246];
+        }
       },
       didDrawCell: function(data){
-        if(data.section === 'body' && data.column.index === 10){
+        if(data.section === 'body' && extraRowIndexes.includes(data.row.index)){
           const match = photoLinkCells.find(p => p.rowIndex === data.row.index);
           if(match){
             doc.link(data.cell.x, data.cell.y, data.cell.width, data.cell.height, { url: match.url });
