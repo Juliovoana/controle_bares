@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -206,12 +207,23 @@ html, body{ background:var(--bg); }
     <div class="cb-screen" id="s-report">
       <div class="cb-panel">
         <h2>Relatório do dia</h2>
-        <p>Escolha a data e toque em visualizar ou compartilhar — o PDF com os totais (por produto e por local) é gerado na hora.</p>
-        <label class="cb-lbl">Data</label>
-        <input type="date" id="cbReportDate" />
+        <p>Escolha a data (e opcionalmente um local) e toque em visualizar, compartilhar o PDF ou exportar para Excel — os totais são gerados na hora.</p>
+        <div class="cb-row">
+          <div>
+            <label class="cb-lbl">Data</label>
+            <input type="date" id="cbReportDate" class="cb-inp"/>
+          </div>
+          <div>
+            <label class="cb-lbl">Local</label>
+            <select id="cbReportLocal" class="cb-inp">
+              <option value="">Todos os locais</option>
+            </select>
+          </div>
+        </div>
         <div style="display:flex; gap:10px; margin-top:14px;">
-          <button class="cb-icon-action" id="cbReportView" title="Visualizar"><i class="ti ti-eye"></i></button>
-          <button class="cb-icon-action" id="cbReportShare" title="Compartilhar"><i class="ti ti-share-2"></i></button>
+          <button class="cb-icon-action" id="cbReportView" title="Visualizar PDF"><i class="ti ti-eye"></i></button>
+          <button class="cb-icon-action" id="cbReportShare" title="Compartilhar PDF"><i class="ti ti-share-2"></i></button>
+          <button class="cb-icon-action" id="cbReportExcel" title="Exportar Excel" style="color:#1d6f42;"><i class="ti ti-file-spreadsheet"></i></button>
         </div>
         <div class="cb-panel-status" id="cbReportStatus"></div>
       </div>
@@ -628,7 +640,9 @@ html, body{ background:var(--bg); }
   // Monta um PDF (totais por produto + total por local) a partir de uma lista de lançamentos já
   // no formato { local, id, descricao, fdcom, urna, venda, fardo, ud, perda, obs, fotos(string) }.
   // Retorna { blob, filename }.
-  function buildPdfFromRows(rows, title, date){
+  // Agrega os lançamentos por produto (totais) e por local (subtotais).
+  // Compartilhada entre a geração do PDF e a exportação para Excel.
+  function aggregateRows(rows){
     const totals = {};
     rows.forEach(r => {
       const key = r.local + '|' + r.id;
@@ -658,6 +672,11 @@ html, body{ background:var(--bg); }
       byLocal[r.local].perda += r.perda;
       byLocal[r.local].totalUnid += r.totalUnid;
     });
+    return { withTotal, byLocal };
+  }
+
+  function buildPdfFromRows(rows, title, date){
+    const { withTotal, byLocal } = aggregateRows(rows);
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
@@ -731,29 +750,89 @@ html, body{ background:var(--bg); }
   // ---------- Report screen ----------
   document.getElementById('cbReportDate').value = new Date().toISOString().slice(0,10);
   const reportStatus = document.getElementById('cbReportStatus');
+  const reportLocalSel = document.getElementById('cbReportLocal');
+  locais.forEach(l => {
+    const o = document.createElement('option');
+    o.value = l; o.textContent = l;
+    reportLocalSel.appendChild(o);
+  });
 
-  // Busca os dados da planilha e monta o PDF do dia inteiro (todos os locais).
-  // Retorna { blob, filename } ou null em caso de erro (e já mostra o status de erro).
-  async function generateReportPdf(){
+  // Busca na planilha os lançamentos do dia. Se "local" vier vazio, busca todos os locais.
+  // Retorna array de linhas ou null em caso de erro/vazio (já mostrando o status correspondente).
+  async function fetchDayRows(date, local){
     if(!webAppUrl){ reportStatus.textContent = 'Configure a URL do Google Sheets em "Config" primeiro.'; reportStatus.className='cb-panel-status err'; return null; }
-    const date = document.getElementById('cbReportDate').value;
     if(!date){ reportStatus.textContent = 'Escolha uma data.'; reportStatus.className='cb-panel-status err'; return null; }
-    reportStatus.textContent = 'Gerando relatório...';
+    reportStatus.textContent = 'Buscando dados da planilha...';
     reportStatus.className = 'cb-panel-status';
     try{
-      const url = `${webAppUrl}?data=${encodeURIComponent(date)}`;
+      let url = `${webAppUrl}?data=${encodeURIComponent(date)}`;
+      if(local) url += `&local=${encodeURIComponent(local)}`;
       const resp = await fetch(url, { method: 'GET' });
       const j = await resp.json();
       if(!j.ok){ reportStatus.textContent = 'Erro ao buscar dados: ' + (j.error || ''); reportStatus.className='cb-panel-status err'; return null; }
       const rows = j.rows || [];
-      if(rows.length === 0){ reportStatus.textContent = 'Nenhum lançamento encontrado para essa data.'; reportStatus.className='cb-panel-status err'; return null; }
+      if(rows.length === 0){ reportStatus.textContent = 'Nenhum lançamento encontrado para esse filtro.'; reportStatus.className='cb-panel-status err'; return null; }
       reportStatus.textContent = '';
-      return buildPdfFromRows(rows, 'Relatório de Contagem — Totais do Dia', date);
+      return rows;
     } catch(e){
-      reportStatus.textContent = 'Falha ao gerar o relatório. Confira a conexão e a URL configurada.';
+      reportStatus.textContent = 'Falha ao buscar dados. Confira a conexão e a URL configurada.';
       reportStatus.className = 'cb-panel-status err';
       return null;
     }
+  }
+
+  // Busca os dados da planilha e monta o PDF (todos os locais, ou só o local escolhido).
+  // Retorna { blob, filename } ou null em caso de erro (e já mostra o status de erro).
+  async function generateReportPdf(){
+    const date = document.getElementById('cbReportDate').value;
+    const local = reportLocalSel.value;
+    const rows = await fetchDayRows(date, local);
+    if(!rows) return null;
+    try{
+      const title = local ? `Relatório de Contagem — ${local}` : 'Relatório de Contagem — Totais do Dia';
+      return buildPdfFromRows(rows, title, date);
+    } catch(e){
+      reportStatus.textContent = 'Falha ao gerar o PDF.';
+      reportStatus.className = 'cb-panel-status err';
+      return null;
+    }
+  }
+
+  // Monta e baixa uma planilha Excel (.xlsx) com duas abas: Detalhado e Totais por Local.
+  function exportExcelFromRows(rows, date, local){
+    const { withTotal, byLocal } = aggregateRows(rows);
+
+    const detailData = withTotal.map(r => ({
+      Local: r.local,
+      ID: r.id,
+      Produto: r.descricao,
+      Urna: r.urna || 0,
+      Venda: r.venda || 0,
+      Fardo: r.fardo || 0,
+      Ud: r.ud || 0,
+      Perda: r.perda || 0,
+      'Total Unid.': r.totalUnid,
+      Observação: r.obs || '',
+      Foto: r.fotos[0] || ''
+    }));
+
+    const localsOrdered = Object.keys(byLocal).sort();
+    const totalsData = localsOrdered.map(l => ({
+      Local: l,
+      Urna: byLocal[l].urna || 0,
+      Venda: byLocal[l].venda || 0,
+      Fardo: byLocal[l].fardo || 0,
+      Ud: byLocal[l].ud || 0,
+      Perda: byLocal[l].perda || 0,
+      'Total Unid.': byLocal[l].totalUnid
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const wsDetail = XLSX.utils.json_to_sheet(detailData);
+    const wsTotals = XLSX.utils.json_to_sheet(totalsData);
+    XLSX.utils.book_append_sheet(wb, wsDetail, 'Detalhado');
+    XLSX.utils.book_append_sheet(wb, wsTotals, 'Totais por Local');
+    XLSX.writeFile(wb, `contagem_${local ? local + '_' : ''}${date}.xlsx`);
   }
 
   document.getElementById('cbReportView').addEventListener('click', async () => {
@@ -783,6 +862,21 @@ html, body{ background:var(--bg); }
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     showToast('Compartilhamento direto não suportado neste navegador — PDF baixado.', '');
+  });
+
+  document.getElementById('cbReportExcel').addEventListener('click', async () => {
+    const date = document.getElementById('cbReportDate').value;
+    const local = reportLocalSel.value;
+    const rows = await fetchDayRows(date, local);
+    if(!rows) return;
+    try{
+      exportExcelFromRows(rows, date, local);
+      reportStatus.textContent = 'Planilha Excel baixada!';
+      reportStatus.className = 'cb-panel-status ok';
+    } catch(e){
+      reportStatus.textContent = 'Falha ao gerar a planilha Excel.';
+      reportStatus.className = 'cb-panel-status err';
+    }
   });
 
   loadUrl();
